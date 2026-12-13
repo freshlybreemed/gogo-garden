@@ -12,11 +12,14 @@ export type Profile = {
   /** Raw display name, for the owner's edit form only. */
   displayName: string;
   bio: string | null;
+  /** Instagram username, no @. */
+  instagram: string | null;
   avatarUrl: string | null;
   createdAt: string;
 };
 
 export const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
+export { INSTAGRAM_RE, cleanInstagram, instagramHref } from './instagram';
 
 /** Handles that would collide with routes, staff, or the site itself. */
 const RESERVED = new Set([
@@ -38,8 +41,8 @@ export function checkHandle(raw: unknown): { handle: string } | { error: string 
   return { handle };
 }
 
-type Row = { id: string; handle: string; display_name: string | null; bio: string | null; avatar_url: string | null; created_at: string };
-const COLUMNS = 'id, handle, display_name, bio, avatar_url, created_at';
+type Row = { id: string; handle: string; display_name: string | null; bio: string | null; instagram: string | null; avatar_url: string | null; created_at: string };
+const COLUMNS = 'id, handle, display_name, bio, instagram, avatar_url, created_at';
 
 async function toProfiles(rows: Row[]): Promise<Profile[]> {
   if (!rows.length) return [];
@@ -52,6 +55,7 @@ async function toProfiles(rows: Row[]): Promise<Profile[]> {
     name: publicName(r.display_name ?? '', emailById.get(r.id) ?? ''),
     displayName: r.display_name ?? '',
     bio: r.bio,
+    instagram: r.instagram,
     avatarUrl: r.avatar_url,
     createdAt: r.created_at,
   }));

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useShallow } from 'zustand/react/shallow';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { safeNext } from '@/lib/nextPath';
+import { cleanInstagram } from '@/lib/instagram';
 import { useAppStore } from '@/stores/AppStore';
 import { useLoginStore } from '@/stores/LoginStore';
 
@@ -67,12 +68,18 @@ export function AuthForm({
     try {
       const supabase = supabaseBrowser();
       if (isSignup) {
+        const instagram = cleanInstagram(f.instagram);
+        if (instagram === null) {
+          f.setError('That Instagram handle doesn’t look right. Letters, numbers, . and _ only.');
+          f.setLoading(false);
+          return;
+        }
         const fullName = [f.firstName, f.lastName].map((s) => s.trim()).filter(Boolean).join(' ');
         const { data, error } = await supabase.auth.signUp({
           email: f.email,
           password: f.password,
           options: {
-            data: { full_name: fullName || undefined, phone: f.phoneNumber || undefined },
+            data: { full_name: fullName || undefined, phone: f.phoneNumber || undefined, instagram: instagram || undefined },
             emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
@@ -134,6 +141,19 @@ export function AuthForm({
             <Field id="firstName" label="First name" autoComplete="given-name" value={f.firstName} onChange={(e) => { f.setFirstName(e.currentTarget.value); clear(); }} />
             <Field id="lastName" label="Last name" autoComplete="family-name" value={f.lastName} onChange={(e) => { f.setLastName(e.currentTarget.value); clear(); }} />
           </div>
+        ) : null}
+        {isSignup ? (
+          <Field
+            id="instagram"
+            label="Instagram (optional, shows on your profile)"
+            placeholder="@yourhandle"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={80}
+            value={f.instagram}
+            onChange={(e) => { f.setInstagram(e.currentTarget.value); clear(); }}
+          />
         ) : null}
         <Field id="email" label="Email" type="email" autoComplete="email" required value={f.email} onChange={(e) => { f.setEmail(e.currentTarget.value); clear(); }} />
         {isSignup ? (

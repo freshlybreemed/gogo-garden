@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCatalog } from '@/lib/catalog';
 import { getDiggers, getPlayStats, type Digger } from '@/lib/leaderboard';
-import { getProfileByHandle, songsNamedBy, tapesUploadedBy, type NamedSong, type UploadedTape } from '@/lib/profiles';
+import { getProfileByHandle, instagramHref, songsNamedBy, tapesUploadedBy, type NamedSong, type UploadedTape } from '@/lib/profiles';
 import { fountain, longDate, paletteFor, plural } from '@/lib/shows';
 import { currentUser } from '@/lib/supabase/server';
 
@@ -64,6 +64,16 @@ export default async function ProfilePage({ params }: Params) {
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-dust">
             <span className="font-semibold text-leaf-light">@{profile.handle}</span>
             <span>In the garden since {monthYear(profile.createdAt)}</span>
+            {profile.instagram ? (
+              <a
+                href={instagramHref(profile.instagram)}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="font-semibold text-paper underline underline-offset-4 hover:text-crank"
+              >
+                IG @{profile.instagram}
+              </a>
+            ) : null}
           </p>
           {profile.bio ? <p className="mt-3 max-w-[60ch] text-[15px] whitespace-pre-line text-paper/90">{profile.bio}</p> : null}
         </div>

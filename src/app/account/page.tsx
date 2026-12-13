@@ -35,6 +35,7 @@ export default async function AccountPage() {
           // An email-derived default name isn't prefilled: they pick what people see.
           displayName: profile && profile.name === profile.displayName ? profile.displayName : '',
           bio: profile?.bio ?? '',
+          instagram: profile?.instagram ?? '',
           avatarUrl: profile?.avatarUrl ?? null,
         }}
       />

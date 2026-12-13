@@ -2,11 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { invalidateLeaderboards } from '@/lib/leaderboard';
-import { checkHandle, getProfileById, isOwnAvatarUrl } from '@/lib/profiles';
+import { checkHandle, cleanInstagram, getProfileById, isOwnAvatarUrl } from '@/lib/profiles';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { currentUser } from '@/lib/supabase/server';
 
-export type ProfileInput = { handle: string; displayName: string; bio: string; avatarUrl: string | null };
+export type ProfileInput = { handle: string; displayName: string; bio: string; instagram: string; avatarUrl: string | null };
 export type ProfileResult = { ok: true; handle: string } | { ok: false; error: string; field?: keyof ProfileInput };
 
 /** Is this handle free? (For the live check while typing; save checks again.) */
@@ -32,13 +32,15 @@ export async function saveProfile(input: ProfileInput): Promise<ProfileResult> {
   if (displayName.length > 60) return { ok: false, error: 'Keep your name to 60 characters.', field: 'displayName' };
   const bio = String(input.bio ?? '').trim();
   if (bio.length > 280) return { ok: false, error: 'Keep your bio to 280 characters.', field: 'bio' };
+  const instagram = cleanInstagram(input.instagram);
+  if (instagram === null) return { ok: false, error: 'That Instagram handle doesn’t look right. Letters, numbers, . and _ only.', field: 'instagram' };
   const avatarUrl = input.avatarUrl ? String(input.avatarUrl) : null;
   if (avatarUrl && !isOwnAvatarUrl(avatarUrl, user.id)) return { ok: false, error: 'Upload the photo here.', field: 'avatarUrl' };
 
   const before = await getProfileById(user.id);
   const { error } = await supabaseAdmin()
     .from('profiles')
-    .update({ handle: checked.handle, display_name: displayName, bio: bio || null, avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+    .update({ handle: checked.handle, display_name: displayName, bio: bio || null, instagram: instagram || null, avatar_url: avatarUrl, updated_at: new Date().toISOString() })
     .eq('id', user.id);
   if (error) {
     if (error.code === '23505') return { ok: false, error: `@${checked.handle} is taken.`, field: 'handle' };

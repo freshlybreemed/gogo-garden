@@ -163,6 +163,26 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Prof
         {fieldError('bio')}
       </div>
 
+      <div>
+        <Label htmlFor="instagram">Instagram</Label>
+        <div className="flex items-center">
+          <span className="mt-1 text-[17px] text-dust">@</span>
+          <input
+            id="instagram"
+            className={clsx(inputCls, 'h-12')}
+            value={form.instagram}
+            placeholder="yourhandle"
+            onChange={(e) => set('instagram', e.currentTarget.value.trim())}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={80}
+          />
+        </div>
+        <p className="mt-1 text-[13px] text-dust">Optional. Shows as a link on your page.</p>
+        {fieldError('instagram')}
+      </div>
+
       {error && !error.field ? (
         <p role="alert" className="text-[14px] font-semibold text-crank">
           {error.message}
